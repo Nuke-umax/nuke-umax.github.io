@@ -88,6 +88,23 @@
      "characterCardId": "111901",
      "characterName": "ドリームジャーニー",
      "characterCommonName": "ドリジャ、ジャーニー"
+    },
+    {
+     "skillId": 111901121,
+     "name": "暮れに刻む誉れ",
+     "fromGoldSkillId": 200014,
+     "baseScore": 334,
+     "cumulativeScore": 508,
+     "baseCost": 130,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ]
+     ],
+     "conditionText": "追込",
+     "characterCardId": "111901",
+     "characterName": "ドリームジャーニー",
+     "characterCommonName": "ドリジャ、ジャーニー"
     }
    ],
    "negativeSkill": {
@@ -146,6 +163,18 @@
       200012,
       200011,
       111901111
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 200014,
+     "characterCardId": "111901"
+    },
+    {
+     "name": "暮れに刻む誉れ",
+     "topSkillId": 111901121,
+     "memberIds": [
+      200012,
+      200011,
+      111901121
      ],
      "usesEvolution": true,
      "fromGoldSkillId": 200014,
@@ -7810,6 +7839,24 @@
      "characterCardId": "105302",
      "characterName": "バンブーメモリー",
      "characterCommonName": "夏バンブー"
+    },
+    {
+     "skillId": 112102111,
+     "name": "エクラドレの剣閃",
+     "fromGoldSkillId": 200651,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 160,
+     "conditionGroups": [
+      [
+       "mile",
+       "tanKyori"
+      ]
+     ],
+     "conditionText": "マイル/短距離",
+     "characterCardId": "112102",
+     "characterName": "デュランダル",
+     "characterCommonName": "クリデュラン"
     }
    ],
    "negativeSkill": null,
@@ -7840,8 +7887,7 @@
       408051
      ],
      "usesEvolution": true,
-     "fromGoldSkillId": 200651,
-     "characterCardId": null
+     "fromGoldSkillId": 200651
     },
     {
      "name": "#ビューティースプリント",
@@ -7875,6 +7921,17 @@
      "usesEvolution": true,
      "fromGoldSkillId": 200651,
      "characterCardId": "105302"
+    },
+    {
+     "name": "エクラドレの剣閃",
+     "topSkillId": 112102111,
+     "memberIds": [
+      200652,
+      112102111
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 200651,
+     "characterCardId": "112102"
     }
    ]
   },
@@ -23665,6 +23722,23 @@
      "characterCardId": "110702",
      "characterName": "タップダンスシチー",
      "characterCommonName": "ダンスタップ"
+    },
+    {
+     "skillId": 102601311,
+     "name": "“常識”を超えて",
+     "fromGoldSkillId": 202391,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "nige"
+      ]
+     ],
+     "conditionText": "逃げ",
+     "characterCardId": "102601",
+     "characterName": "ミホノブルボン",
+     "characterCommonName": "ブルボン"
     }
    ],
    "negativeSkill": null,
@@ -23708,6 +23782,17 @@
      "usesEvolution": true,
      "fromGoldSkillId": 202391,
      "characterCardId": "110702"
+    },
+    {
+     "name": "“常識”を超えて",
+     "topSkillId": 102601311,
+     "memberIds": [
+      202392,
+      102601311
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 202391,
+     "characterCardId": "102601"
     }
    ]
   },
@@ -23821,6 +23906,24 @@
      "characterCardId": "112101",
      "characterName": "デュランダル",
      "characterCommonName": "デュラン、ランダル"
+    },
+    {
+     "skillId": 112102211,
+     "name": "聖なるサーベラージュ",
+     "fromGoldSkillId": 202401,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "mile",
+       "tanKyori"
+      ]
+     ],
+     "conditionText": "マイル/短距離",
+     "characterCardId": "112102",
+     "characterName": "デュランダル",
+     "characterCommonName": "クリデュラン"
     }
    ],
    "negativeSkill": null,
@@ -23851,8 +23954,7 @@
       408021
      ],
      "usesEvolution": true,
-     "fromGoldSkillId": 202401,
-     "characterCardId": null
+     "fromGoldSkillId": 202401
     },
     {
      "name": "常に最たる輝きを",
@@ -23886,6 +23988,17 @@
      "usesEvolution": true,
      "fromGoldSkillId": 202401,
      "characterCardId": "112101"
+    },
+    {
+     "name": "聖なるサーベラージュ",
+     "topSkillId": 112102211,
+     "memberIds": [
+      202402,
+      112102211
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 202401,
+     "characterCardId": "112102"
     }
    ]
   },
@@ -43197,6 +43310,69 @@
    ]
   },
   {
+   "familyId": 20478,
+   "skills": [
+    {
+     "skillId": 204782,
+     "name": "勝利の糸口",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 170,
+     "conditionGroups": [
+      [
+       "choKyori"
+      ],
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "長距離・差し"
+    },
+    {
+     "skillId": 204781,
+     "name": "最適解",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 170,
+     "conditionGroups": [
+      [
+       "choKyori"
+      ],
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "長距離・差し"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "勝利の糸口",
+     "topSkillId": 204782,
+     "memberIds": [
+      204782
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "最適解",
+     "topSkillId": 204781,
+     "memberIds": [
+      204782,
+      204781
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
    "familyId": 20479,
    "skills": [
     {
@@ -43370,6 +43546,63 @@
    ]
   },
   {
+   "familyId": 20482,
+   "skills": [
+    {
+     "skillId": 204822,
+     "name": "軌道に乗って",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "senko"
+      ]
+     ],
+     "conditionText": "先行"
+    },
+    {
+     "skillId": 204821,
+     "name": "好循環",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "senko"
+      ]
+     ],
+     "conditionText": "先行"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "軌道に乗って",
+     "topSkillId": 204822,
+     "memberIds": [
+      204822
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "好循環",
+     "topSkillId": 204821,
+     "memberIds": [
+      204822,
+      204821
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
    "familyId": 20489,
    "skills": [
     {
@@ -43489,6 +43722,219 @@
      "usesEvolution": true,
      "fromGoldSkillId": 204911,
      "characterCardId": "107501"
+    }
+   ]
+  },
+  {
+   "familyId": 20492,
+   "skills": [
+    {
+     "skillId": 204922,
+     "name": "誠実な一歩",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "差し"
+    },
+    {
+     "skillId": 204921,
+     "name": "面壁九年",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "差し"
+    }
+   ],
+   "evolutions": [
+    {
+     "skillId": 111102111,
+     "name": "百研一踏",
+     "fromGoldSkillId": 204921,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "差し",
+     "characterCardId": "111102",
+     "characterName": "エアメサイア",
+     "characterCommonName": "クリメサイア"
+    }
+   ],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "誠実な一歩",
+     "topSkillId": 204922,
+     "memberIds": [
+      204922
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "面壁九年",
+     "topSkillId": 204921,
+     "memberIds": [
+      204922,
+      204921
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "百研一踏",
+     "topSkillId": 111102111,
+     "memberIds": [
+      204922,
+      111102111
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 204921,
+     "characterCardId": "111102"
+    }
+   ]
+  },
+  {
+   "familyId": 20494,
+   "skills": [
+    {
+     "skillId": 204943,
+     "name": "閃脚気鋭・序",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 100,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ],
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "中距離・差し"
+    },
+    {
+     "skillId": 204942,
+     "name": "閃脚気鋭・破",
+     "tier": 2,
+     "rarity": 1,
+     "baseScore": 45,
+     "cumulativeScore": 262,
+     "baseCost": 110,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ],
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "中距離・差し"
+    },
+    {
+     "skillId": 204941,
+     "name": "閃脚気鋭・急",
+     "tier": 3,
+     "rarity": 2,
+     "baseScore": 246,
+     "cumulativeScore": 508,
+     "baseCost": 150,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ],
+      [
+       "sashi"
+      ]
+     ],
+     "conditionText": "中距離・差し"
+    }
+   ],
+   "evolutions": [
+    {
+     "skillId": 111102211,
+     "name": "Sparkling Steps",
+     "fromGoldSkillId": 204941,
+     "baseScore": 371,
+     "cumulativeScore": 633,
+     "baseCost": 150,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ],
+      [
+       "sashi"
+      ],
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "中距離・差し・芝",
+     "characterCardId": "111102",
+     "characterName": "エアメサイア",
+     "characterCommonName": "クリメサイア"
+    }
+   ],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "閃脚気鋭・序",
+     "topSkillId": 204943,
+     "memberIds": [
+      204943
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "閃脚気鋭・破",
+     "topSkillId": 204942,
+     "memberIds": [
+      204943,
+      204942
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "閃脚気鋭・急",
+     "topSkillId": 204941,
+     "memberIds": [
+      204943,
+      204942,
+      204941
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "Sparkling Steps",
+     "topSkillId": 111102211,
+     "memberIds": [
+      204943,
+      204942,
+      111102211
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 204941,
+     "characterCardId": "111102"
     }
    ]
   },
@@ -51784,6 +52230,39 @@
    ]
   },
   {
+   "familyId": 91111,
+   "skills": [
+    {
+     "skillId": 911111,
+     "name": "夜空結ぶribbon",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 180,
+     "cumulativeScore": 180,
+     "baseCost": 200,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ]
+     ],
+     "conditionText": "中距離"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "inheritedUnique",
+   "plans": [
+    {
+     "name": "夜空結ぶribbon",
+     "topSkillId": 911111,
+     "memberIds": [
+      911111
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
    "familyId": 91113,
    "skills": [
     {
@@ -51869,6 +52348,42 @@
      "topSkillId": 911191,
      "memberIds": [
       911191
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
+   "familyId": 91121,
+   "skills": [
+    {
+     "skillId": 911211,
+     "name": "届くは天使のオベーション",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 180,
+     "cumulativeScore": 180,
+     "baseCost": 200,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ],
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "追込・芝"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "inheritedUnique",
+   "plans": [
+    {
+     "name": "届くは天使のオベーション",
+     "topSkillId": 911211,
+     "memberIds": [
+      911211
      ],
      "usesEvolution": false
     }
@@ -55999,6 +56514,21 @@
    "characterName": "シーザリオ"
   },
   {
+   "skillId": 111111,
+   "name": "夜空結ぶribbon",
+   "rarity": 3,
+   "isAwakened": false,
+   "cumulativeScore": 340,
+   "conditionGroups": [
+    [
+     "chuKyori"
+    ]
+   ],
+   "conditionText": "中距離",
+   "characterCardId": "111102",
+   "characterName": "エアメサイア"
+  },
+  {
    "skillId": 111131,
    "name": "渚のヴィーナスタイム♡",
    "rarity": 5,
@@ -56038,6 +56568,28 @@
    "conditionText": null,
    "characterCardId": "111902",
    "characterName": "ドリームジャーニー"
+  },
+  {
+   "skillId": 111211,
+   "name": "届くは天使のオベーション",
+   "rarity": 3,
+   "isAwakened": false,
+   "cumulativeScore": 340,
+   "conditionGroups": [
+    [
+     "mile",
+     "tanKyori"
+    ],
+    [
+     "oikomi"
+    ],
+    [
+     "shiba"
+    ]
+   ],
+   "conditionText": "マイル/短距離・追込・芝",
+   "characterCardId": "112102",
+   "characterName": "デュランダル"
   },
   {
    "skillId": 111241,

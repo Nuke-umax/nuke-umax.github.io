@@ -963,6 +963,10 @@
   "name": "エアメサイア",
   "title": "[Inherited Hope]"
  },
+ "111102": {
+  "name": "エアメサイア",
+  "title": "[ソアー・ウィズ・ドリームズ]"
+ },
  "111201": {
   "name": "デアリングハート",
   "title": "[Daring Darling!]"
@@ -1014,6 +1018,10 @@
  "112101": {
   "name": "デュランダル",
   "title": "[Chevalier fidèle]"
+ },
+ "112102": {
+  "name": "デュランダル",
+  "title": "[Décoration sacrée]"
  },
  "112401": {
   "name": "バブルガムフェロー",
