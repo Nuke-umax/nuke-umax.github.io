@@ -59,7 +59,6 @@ function detectPlusButtonRows(data, width, height, config = OCR_CONFIG) {
   const cfg = config.plus;
   const rightRegionStart = Math.floor(width * cfg.rightRegionRatio);
   const greenPerRow = new Int32Array(height);
-  const rowGreenRightEdge = new Int32Array(height); // 参考用（未使用でも将来用に保持しない）
 
   for (let y = 0; y < height; y++) {
     let count = 0;
@@ -203,7 +202,7 @@ function detectListTrack(data, width, height, searchStartY = 0, config = LIST_TR
   const runs = [];   // { x, top, bottom }
   for (let x = xFrom; x < xTo; x++) {
     const v = listTrackColumnBrightness(data, width, height, x);
-    const sample = Array.from(v.slice(skip)).sort((a, b) => a - b);
+    const sample = v.slice(skip).sort();   // Float32Array の sort は数値順
     const background = sample[Math.floor(sample.length * config.backgroundPercentile)];
     for (const [top, bottom] of listTrackRuns(v, height, background - config.contrastMin, yStart)) {
       if (bottom - top < minLength) continue;

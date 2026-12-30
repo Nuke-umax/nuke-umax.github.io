@@ -227,11 +227,29 @@ function normalizeGlyph(ink, cell) {
 
 function hamming(a, b) {
   let d = 0;
-  for (let i = 0; i < GLYPH_SIZE; i++) {
-    let x = (a[i] ^ b[i]) >>> 0;
-    while (x) { x &= x - 1; d++; }
-  }
+  for (let i = 0; i < GLYPH_SIZE; i++) d += popcount32(a[i] ^ b[i]);
   return d;
+}
+
+function popcount32(x) {
+  x = (x - ((x >>> 1) & 0x55555555)) | 0;   // | 0 で32ビット整数に保つ（外れると浮動小数の演算になり遅い）
+  x = ((x & 0x33333333) + ((x >>> 2) & 0x33333333)) | 0;
+  return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+}
+
+// 全テンプレートを1本の配列に詰めたもの。1字ごとに約3,800件を総当たりするので、
+// 字形ごとに別の配列を引くより、続きの領域を読む方が速い。並びはアトラスのキー順のまま
+// （同じ距離なら先のものを採るため、並びを変えると結果が変わる）。
+const _packedAtlas = new WeakMap();
+function packedAtlasOf(atlas) {
+  let packed = _packedAtlas.get(atlas);
+  if (packed !== undefined) return packed;
+  const keys = Object.keys(atlas);
+  const words = new Uint32Array(keys.length * GLYPH_SIZE);
+  keys.forEach((key, i) => words.set(atlas[key], i * GLYPH_SIZE));
+  packed = { keys, words };
+  _packedAtlas.set(atlas, packed);
+  return packed;
 }
 
 // アトラスのキーは原則1文字だが、同じ文字を複数テンプレート持たせたい場合は
@@ -270,13 +288,15 @@ function middleRowRunCount(glyph) {
 const RING_MARK_MIN_RUNS = 3;   // 3以上なら内側の輪があるとみなす（○=2, ◎=4）
 
 function matchGlyph(glyph, atlas) {
-  let bestCh = '?', bestD = Infinity;
-  for (const ch in atlas) {
-    const d = hamming(glyph, atlas[ch]);
-    if (d < bestD) { bestD = d; bestCh = ch; }
+  const { keys, words } = packedAtlasOf(atlas);
+  let bestIndex = -1, bestD = MATCH_REJECT + 1;   // これを超える距離は採らないので、初めから打ち切りに使う
+  for (let t = 0, base = 0; t < keys.length; t++, base += GLYPH_SIZE) {
+    let d = 0;
+    for (let i = 0; i < GLYPH_SIZE && d < bestD; i++) d += popcount32(glyph[i] ^ words[base + i]);
+    if (d < bestD) { bestD = d; bestIndex = t; }
   }
-  if (bestD > MATCH_REJECT) return '?';
-  const ch = glyphKeyToChar(bestCh);
+  if (bestIndex < 0) return '?';
+  const ch = glyphKeyToChar(keys[bestIndex]);
   if (ch === '○' || ch === '◎') {
     return middleRowRunCount(glyph) >= RING_MARK_MIN_RUNS ? '◎' : '○';
   }
@@ -315,14 +335,28 @@ function recognizeNameBest(imageData, width, nameRect, atlas, matchFn, maxExtra 
   for (let d = 1; d <= maxMerge; d++) deltas.push(-d);
   for (let d = 1; d <= maxExtra; d++) deltas.push(d);
 
+  // 分割数を変えても大半のセルは同じ範囲のまま。同じ範囲の字は照合し直さない。
+  const readCells = new Map();   // "x0,x1" → { glyph, ch }
+  const readCell = (cell) => {
+    const key = cell[0] + "," + cell[1];
+    let read = readCells.get(key);
+    if (read === undefined) {
+      const glyph = normalizeGlyph(ink, cell);
+      read = { glyph, ch: matchGlyph(glyph, atlas) };
+      readCells.set(key, read);
+    }
+    return read;
+  };
+
   let best = null, bestGlyphs = null;
   for (const delta of deltas) {
     const target = base.length + delta;
     if (target < 1) continue;
     const cells = delta === 0 ? base : refineToCount(ink, base, target);
     if (delta !== 0 && cells.length !== target) continue;   // その数には分割・結合できない
-    const glyphs = cells.map(c => normalizeGlyph(ink, c));
-    const recog = glyphs.map(g => matchGlyph(g, atlas)).join('');
+    const reads = cells.map(readCell);
+    const glyphs = reads.map(r => r.glyph);
+    const recog = reads.map(r => r.ch).join('');
     const res = matchFn(recog);
     if (best === null || res.distance < best.distance) {
       best = { recog, name: res.name, distance: res.distance, gap: res.gap,
@@ -363,11 +397,9 @@ function distinguishingCharMargin(best, glyphs, atlas) {
   let marginSum = 0, diffCount = 0;
   for (let i = 0; i < winnerName.length; i++) {
     if (winnerName[i] === rivalName[i]) continue;
-    const winnerGlyph = atlas[winnerName[i]];
-    if (winnerGlyph === undefined) return null;   // 勝者字が無ければ確信不能
-    const rivalGlyph = atlas[rivalName[i]];
-    const winnerDist = hamming(glyphs[i], winnerGlyph);
-    const rivalDist = rivalGlyph === undefined ? MATCH_REJECT : hamming(glyphs[i], rivalGlyph);
+    const winnerDist = glyphDistToChar(glyphs[i], atlas, winnerName[i]);
+    if (winnerDist === null) return null;   // 勝者字が無ければ確信不能
+    const rivalDist = glyphDistToChar(glyphs[i], atlas, rivalName[i]) ?? MATCH_REJECT;
     marginSum += rivalDist - winnerDist;
     diffCount++;
   }
@@ -414,8 +446,7 @@ function decideTieByGlyphs(glyphs, tieNames, atlas) {
 }
 
 // 切り出し字形と1文字の距離（同じ文字の全テンプレートの最近傍）。未収録なら null。
-// distinguishingCharMargin の atlas[ch] 直引きと違い、「文字#連番」キーの
-// 複数テンプレートも表記ゆれクラスも拾う。
+// atlas[ch] を直接引くと「文字#連番」キーだけの字（全1,354字中990字）を未収録と取り違える。
 function glyphDistToChar(glyph, atlas, ch) {
   const templates = templatesByCharOf(atlas).get(normalizeName(ch));
   if (templates === undefined) return null;

@@ -4,8 +4,8 @@
 // 画像は一切外部送信しない点はメインスレッドと同じ（フェッチ先はマスタ/アトラスJSONのみ）。
 
 importScripts(
-  "ocr_core.js?v=103", "fields.js?v=103", "optimizer.js?v=103", "name_match.js?v=103",
-  "recognizer.js?v=103", "harvest.js?v=103", "dedup.js?v=103", "pipeline.js?v=103",
+  "ocr_core.js?v=105", "fields.js?v=105", "optimizer.js?v=105", "name_match.js?v=105",
+  "recognizer.js?v=105", "dedup.js?v=105", "pipeline.js?v=105",
 );
 
 let resourcesPromise = null;
@@ -13,17 +13,22 @@ let resourcesPromise = null;
 function loadResourcesOnce() {
   if (resourcesPromise === null) {
     resourcesPromise = (async () => {
-      const noCache = { cache: "no-store" };
-      const master = loadMaster(await fetchMasterJson(noCache));
-      const index = buildNameIndex(master);
-      const nameAtlas = unpackAtlas(await (await fetch("atlas_v1.json", noCache)).json());
-      const digitAtlas = unpackAtlas(await (await fetch("digit_atlas.json", noCache)).json());
-      const rankAtlas = unpackAtlas(await (await fetch("rank_atlas.json", noCache)).json());
-      const statAtlas = unpackAtlas(await (await fetch("stat_digit_atlas.json", noCache)).json());
-      const titles = await (await fetch("character_card_titles.json", noCache)).json();
-      const titleIndex = buildCharacterTitleIndex(titles);
-      return { master, index, nameAtlas, digitAtlas, rankAtlas, statAtlas, titleIndex };
+      // 更新の有無だけを毎回サーバーに確かめる。変わっていなければ手元の控えを使う。
+      const revalidate = { cache: "no-cache" };
+      const fetchJson = async (name) => (await fetch(name, revalidate)).json();
+      const [masterJson, nameGlyphs, digitGlyphs, rankGlyphs, statGlyphs, titles] = await Promise.all([
+        fetchMasterJson(revalidate), fetchJson("atlas_v1.json"), fetchJson("digit_atlas.json"),
+        fetchJson("rank_atlas.json"), fetchJson("stat_digit_atlas.json"), fetchJson("character_card_titles.json"),
+      ]);
+      const master = loadMaster(masterJson);
+      return {
+        master, index: buildNameIndex(master), titleIndex: buildCharacterTitleIndex(titles),
+        nameAtlas: unpackAtlas(nameGlyphs), digitAtlas: unpackAtlas(digitGlyphs),
+        rankAtlas: unpackAtlas(rankGlyphs), statAtlas: unpackAtlas(statGlyphs),
+      };
     })();
+    // 失敗を覚えたままにすると、通信が戻っても読み取れない。次の呼び出しで取り直す。
+    resourcesPromise.catch(() => { resourcesPromise = null; });
   }
   return resourcesPromise;
 }
@@ -33,8 +38,9 @@ async function blobToRGBA(blob) {
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   const ctx = canvas.getContext("2d");
   ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();   // 画像1枚で十数MBある。回収を待たずに手放す
   const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  return { data, width: canvas.width, height: canvas.height };
+  return { data, width: canvas.width, height: canvas.height, canvas };
 }
 
 // 全行について、確認・修正UI用のサムネイルPNGを切り出す（アイコンと名前欄）。
@@ -45,20 +51,18 @@ async function blobToRGBA(blob) {
 // 名前帯は小さなPNG（数KB）、アイコンは正方形に縮小して載せる。
 const ICON_THUMB_PX = 64;
 
-async function cropToBlob(full, rect, outW, outH) {
+async function cropToBlob(source, rect, outW, outH) {
   const canvas = new OffscreenCanvas(outW, outH);
-  canvas.getContext("2d").drawImage(full, rect.x, rect.y, rect.w, rect.h, 0, 0, outW, outH);
+  canvas.getContext("2d").drawImage(source, rect.x, rect.y, rect.w, rect.h, 0, 0, outW, outH);
   return canvas.convertToBlob({ type: "image/png" });
 }
 
-async function attachThumbnail(row, imageData, width) {
+async function attachThumbnail(row, canvas) {
   if (row.nameRect === undefined) return row;
-  const full = new OffscreenCanvas(width, imageData.length / 4 / width);
-  full.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(imageData), width), 0, 0);
   const { nameRect, iconRect, thumbRect, ...rest } = row;
   const band = thumbRect || nameRect;
-  const thumbnail = await cropToBlob(full, band, band.w, band.h);
-  const icon = iconRect ? await cropToBlob(full, iconRect, ICON_THUMB_PX, ICON_THUMB_PX) : undefined;
+  const thumbnail = await cropToBlob(canvas, band, band.w, band.h);
+  const icon = iconRect ? await cropToBlob(canvas, iconRect, ICON_THUMB_PX, ICON_THUMB_PX) : undefined;
   return { ...rest, thumbnail, ...(icon ? { icon } : {}) };
 }
 
@@ -71,9 +75,9 @@ self.onmessage = async (e) => {
       const skillPointsPerImage = [];
       const scrollProfiles = [];
       for (let i = 0; i < msg.blobs.length; i++) {
-        const { data, width, height } = await blobToRGBA(msg.blobs[i]);
+        const { data, width, height, canvas } = await blobToRGBA(msg.blobs[i]);
         const result = recognizeAcquisitionImage(data, width, height, nameAtlas, digitAtlas, master, index);
-        const rows = await Promise.all(result.rows.map(r => attachThumbnail(r, data, width)));
+        const rows = await Promise.all(result.rows.map(r => attachThumbnail(r, canvas)));
         perImageRows.push(rows);
         skillPointsPerImage.push(result.skillPointsGuess);
         scrollProfiles.push(result.scrollProfile);
@@ -91,18 +95,16 @@ self.onmessage = async (e) => {
       self.postMessage({ type: "acquisitionResult", rows: merged, skillPointsGuess, characterMix, missingRangeCount });
     } else if (msg.type === "recognizeDetail") {
       const { rankAtlas, nameAtlas, statAtlas, titleIndex } = await loadResourcesOnce();
-      const { data, width, height } = await blobToRGBA(msg.blob);
+      const { data, width, height, canvas } = await blobToRGBA(msg.blob);
       const aptitudeRanks = recognizeAptitudeImage(data, width, height, rankAtlas);
       const characterCardId = recognizeCharacterCardId(data, width, height, nameAtlas, titleIndex);
       const stats = recognizeStatsImage(data, width, height, statAtlas);
       // 確認UIに並べる元画面の切り抜き。座標は渡さずBlobだけ返す。
       const rects = detailCropRects(data, width, height);
-      const full = new OffscreenCanvas(width, height);
-      full.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data), width), 0, 0);
       // 高さを揃えて出す。中身の余白の割合も揃えてあるので、並べたとき文字の大きさが揃う。
       const CHECK_CROP_HEIGHT = 56;
       const crop = (r) => r === null ? null
-        : cropToBlob(full, r, Math.max(1, Math.round(r.w * CHECK_CROP_HEIGHT / r.h)), CHECK_CROP_HEIGHT);
+        : cropToBlob(canvas, r, Math.max(1, Math.round(r.w * CHECK_CROP_HEIGHT / r.h)), CHECK_CROP_HEIGHT);
       const statCrops = await Promise.all(rects.stats.map(crop));
       const aptitudeCrops = await Promise.all(rects.aptitudes.map(crop));
       self.postMessage({ type: "detailResult", aptitudeRanks, characterCardId, stats, statCrops, aptitudeCrops });

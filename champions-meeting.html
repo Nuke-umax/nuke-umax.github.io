@@ -196,7 +196,7 @@
   .fixRow .del:hover { background: #fdecec; border-color: #e3b4b4; color: #b3261e; }
   /* サンプル実行ボタン。スクショを持たない訪問者が最初に触る導線なので、
      入力欄より前・見出しの直下に置く。 */
-  /* タブ。評価点で選ぶ（現行）と、走行シミュレータ（準備中）を切り替える。 */
+  /* タブ。評価点で選ぶ（現行）と、走行シミュレータを切り替える。 */
   .tabBar { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin: 20px 0 16px; }
   .tabBar button {
     flex: 0 1 auto; width: auto; min-height: 44px; padding: 0 14px;
@@ -223,13 +223,6 @@
   .simFoldCaption { font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
   .simRow.wide label { flex: 0 0 auto; }
   .simRow.wide select { width: 100%; }
-
-  /* コース図。どの位置でスキルが発動するかを目で確かめられるようにする。 */
-  .courseMap { margin: 12px 0 6px; }
-  .courseMap svg { width: 100%; height: auto; display: block; }
-  .courseLegend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .courseLegend span { display: inline-flex; align-items: center; gap: 4px; }
-  .courseLegend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
   /* 結果の編集。外す・追加を押して構成を組み替えられるようにする。 */
   .simTotals { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; margin: 10px 0 6px; }
@@ -411,7 +404,7 @@
       <span class="siteHeader__name">評価点 最大化くん</span>
     </a>
     <a class="siteHeader__updates" href="updates.html">
-      <span class="siteHeader__dot" aria-hidden="true"></span>更新 12/30
+      <span class="siteHeader__dot" aria-hidden="true"></span>更新 12/31
     </a>
   </div>
 </header>
@@ -619,7 +612,7 @@
         <option value="2" selected>絶好調</option>
       </select>
     </div>
-    <p class="sub" id="simCandidateNote">①②を読み取ると、未取得スキルが候補になります。読み取りなしでは候補スキル無しで計算します。</p>
+    <p class="sub" id="simCandidateNote">①②を読み取ると、未取得スキルが候補になります。</p>
   </section>
 
   <button id="simRunButton" style="width:100%">最速の組み合わせを計算する</button>
@@ -715,16 +708,15 @@
 </footer>
 <!-- site-footer:end -->
 
-<script src="ocr_core.js?v=104"></script>
-<script src="fields.js?v=104"></script>
-<script src="optimizer.js?v=104"></script>
-<script src="stat_eval.js?v=104"></script>
-<script src="name_match.js?v=104"></script>
-<script src="recognizer.js?v=104"></script>
-<script src="harvest.js?v=104"></script>
-<script src="dedup.js?v=104"></script>
-<script src="pipeline.js?v=104"></script>
-<script src="course3d.js?v=4"></script>
+<script src="ocr_core.js?v=105"></script>
+<script src="fields.js?v=105"></script>
+<script src="optimizer.js?v=105"></script>
+<script src="stat_eval.js?v=105"></script>
+<script src="name_match.js?v=105"></script>
+<script src="recognizer.js?v=105"></script>
+<script src="dedup.js?v=105"></script>
+<script src="pipeline.js?v=105"></script>
+<script src="course3d.js?v=5"></script>
 <script>
 const statusEl = document.getElementById("status");
 const resultsEl = document.getElementById("results");
@@ -740,32 +732,28 @@ function setProgress(done, total) {
   if (done >= total) setTimeout(() => { progressBarEl.style.display = "none"; }, 300);
 }
 
-let cache = null;   // { master, index, nameAtlas, digitAtlas, rankAtlas }（メインスレッド側。最適化計算と候補検索に使う）
+let cache = null;   // { master, index, rankBorders, uniqueCidIndex }（最適化計算と候補検索に使う。字形はWeb Worker側だけが持つ）
 let rankBorders = null;   // 評価ランク境界（rank_borders.jsonのranks）。ランク表示・目標ランクに使う
 
 // 目標ランクselectはRun前に選べる必要があるため、境界だけページ読込直後に先読みする。
 (async function preloadRankBorders() {
   try {
-    rankBorders = (await (await fetch("rank_borders.json", { cache: "no-store" })).json()).ranks;
+    rankBorders = (await (await fetch("rank_borders.json", { cache: "no-cache" })).json()).ranks;
     populateTargetRankSelect(rankBorders);
   } catch (e) { /* 失敗時はloadResourcesで再取得される */ }
 })();
 
 async function loadResources() {
   if (cache !== null) return cache;
-  setStatus("マスタ・アトラスを読み込み中...");
-  // 開発中はアトラスの更新頻度が高いため、常に最新を取得する
-  // （HTTPキャッシュに古いアトラスが残ると原因不明の認識劣化に見える）。
-  const noCache = { cache: "no-store" };
-  const master = loadMaster(await fetchMasterJson(noCache));
+  setStatus("スキルデータを読み込み中...");
+  // 更新の有無だけを毎回サーバーに確かめる。変わっていなければ手元の控えを使う。
+  const revalidate = { cache: "no-cache" };
+  const master = loadMaster(await fetchMasterJson(revalidate));
   const index = buildNameIndex(master);
-  const nameAtlas = unpackAtlas(await (await fetch("atlas_v1.json", noCache)).json());
-  const digitAtlas = unpackAtlas(await (await fetch("digit_atlas.json", noCache)).json());
-  const rankAtlas = unpackAtlas(await (await fetch("rank_atlas.json", noCache)).json());
-  if (rankBorders === null) rankBorders = (await (await fetch("rank_borders.json", noCache)).json()).ranks;
+  if (rankBorders === null) rankBorders = (await (await fetch("rank_borders.json", revalidate)).json()).ranks;
   // 獲得画面1行目の固有スキルからキャラを特定するための索引（pipeline.js）。
   const uniqueCidIndex = buildUniqueSkillCidIndex(master);
-  cache = { master, index, nameAtlas, digitAtlas, rankAtlas, rankBorders, uniqueCidIndex };
+  cache = { master, index, rankBorders, uniqueCidIndex };
   populateTargetRankSelect(rankBorders);
 
   const datalist = document.getElementById("nameOptions");
@@ -783,37 +771,42 @@ async function loadResources() {
 // ===== Web Worker経由の認識（引き継ぎ資料§10.6項目5: UIを固まらせない） =====
 let worker = null;
 function getWorker() {
-  if (worker === null) worker = new Worker("recognition_worker.js?v=104");
+  if (worker === null) worker = new Worker("recognition_worker.js?v=105");
   return worker;
 }
 
-function recognizeAcquisitionsViaWorker(files, onProgress) {
+function askWorker(request, resultType, onProgress) {
   return new Promise((resolve, reject) => {
     const w = getWorker();
-    const handler = (e) => {
+    const settle = (finish, value) => {
+      w.removeEventListener("message", onMessage);
+      w.removeEventListener("error", onLoadError);
+      finish(value);
+    };
+    const onMessage = (e) => {
       const msg = e.data;
       if (msg.type === "progress") onProgress(msg.done, msg.total);
-      else if (msg.type === "acquisitionResult") { w.removeEventListener("message", handler); resolve(msg); }
-      else if (msg.type === "error") { w.removeEventListener("message", handler); reject(new Error(msg.message)); }
+      else if (msg.type === resultType) settle(resolve, msg);
+      else if (msg.type === "error") settle(reject, new Error(msg.message));
     };
-    w.addEventListener("message", handler);
-    w.postMessage({ type: "recognizeAcquisitions", blobs: Array.from(files) });
+    // Worker のスクリプト自体を読み込めないと message は来ない。待ち続けないよう作り直せる状態に戻す。
+    const onLoadError = () => {
+      w.terminate();
+      worker = null;
+      settle(reject, new Error("読み取りの準備に失敗しました。通信状態を確認して、もう一度「読み取る」を押してください。"));
+    };
+    w.addEventListener("message", onMessage);
+    w.addEventListener("error", onLoadError);
+    w.postMessage(request);
   });
 }
 
+function recognizeAcquisitionsViaWorker(files, onProgress) {
+  return askWorker({ type: "recognizeAcquisitions", blobs: Array.from(files) }, "acquisitionResult", onProgress);
+}
+
 function recognizeDetailViaWorker(file) {
-  return new Promise((resolve, reject) => {
-    const w = getWorker();
-    const handler = (e) => {
-      const msg = e.data;
-      if (msg.type === "detailResult") {
-        w.removeEventListener("message", handler);
-        resolve(msg);
-      } else if (msg.type === "error") { w.removeEventListener("message", handler); reject(new Error(msg.message)); }
-    };
-    w.addEventListener("message", handler);
-    w.postMessage({ type: "recognizeDetail", blob: file });
-  });
+  return askWorker({ type: "recognizeDetail", blob: file }, "detailResult", () => {});
 }
 
 // ===== 実行状態（曖昧行のユーザー確認→再計算のために保持する） =====
@@ -890,10 +883,10 @@ document.getElementById("manualSkillPoints").addEventListener("change", (e) => {
   if (!session.hasRun) return;
   // 空欄に戻したら自動読み取り値へ復帰する。読めていなければ計算できないので何もしない。
   const next = Number.isFinite(points) && points >= 0 ? points : session.autoSkillPoints;
-  if (!next) return;
+  if (next == null) return;
   session.budget = next;
   session.skillPointsGuess = next;
-  recalcAndRender();
+  applyInputChange();
 });
 
 function revokeThumbnailUrls() {
@@ -985,13 +978,6 @@ function renderResults(optResult, baseline = null, rankNote = null) {
   }
 
   resultsEl.appendChild(renderInputCheckPanel());
-
-  if (optResult.warnings.length) {
-    const warnBox = document.createElement("div");
-    warnBox.className = "warn";
-    warnBox.innerHTML = optResult.warnings.map(w => `⚠ ${w}`).join("<br>");
-    resultsEl.appendChild(warnBox);
-  }
 
   if (optResult.selectedPlans.length === 0) {
     // 見出しだけの空表は故障に見える。買えるものが無いのは正常な結果なので、
@@ -1126,7 +1112,7 @@ function renderInputCheckPanel() {
     // 芝ダは既定で倍率に使わないため、読み取った値をそのまま残す。
     session.aptitudes = { ...session.aptitudes };
     for (const [, key] of APTITUDE_FIELDS) session.aptitudes[key] = aptInputs[key].value;
-    recalcAndRender();
+    applyInputChange();
   });
   bar.appendChild(applyBtn);
   section.appendChild(bar);
@@ -1246,7 +1232,7 @@ function renderRowEditor(aptitudes, skillPointsGuess) {
       next.push(applyEdit(row, edit));
     });
     session.recognizedRows = next.concat(added);
-    await recalcAndRender();
+    await applyInputChange();
   });
   bar.appendChild(applyBtn);
   bar.appendChild(dirtyLabel);
@@ -1378,6 +1364,13 @@ function buildFixRow(row, index, edits, removed, markDirty) {
   return wrap;
 }
 
+// 計算の材料（行・ステータス・適性・保有Pt・育成シナリオ）が変わったときの再計算。
+// 最速は計算し直すのにサーバーを使うので、古い結果を消して押し直してもらう。
+function applyInputChange() {
+  if (typeof forgetSimResults === "function") forgetSimResults();
+  return recalcAndRender();
+}
+
 async function recalcAndRender() {
   session.hasRun = true;
   await scenariosReady;
@@ -1415,6 +1408,8 @@ async function recalcAndRender() {
   renderResults(optResult, baseline, rankNote);
   // 走行シミュレータ側の候補・ステータス表示も、同じ読み取り結果で更新する。
   if (typeof simCandidatesFromSession === "function") simCandidatesFromSession();
+  // 技能試験の結果を出していれば、同じ内容で出し直す。
+  if (document.getElementById("examResults").childElementCount) await runExam();
 }
 
 // スキル獲得画面のスクショをファイル名の自然順（数字を数として比較）に並べる。
@@ -1464,9 +1459,9 @@ async function run() {
     // 手入力があればそれを使う。読み取り値より、利用者が画面を見て入れた値の方が確かなため。
     const manualPoints = parseInt(document.getElementById("manualSkillPoints").value, 10);
     const budget = Number.isFinite(manualPoints) && manualPoints >= 0 ? manualPoints : skillPointsGuess;
-    if (!budget) {
+    if (budget == null) {
       setStatus("②のスクリーンショットから保有スキルPtを読み取れませんでした。"
-              + "ヘッダーの「現在のスキルPt」が写っている画像を含めるか、③の「保有スキルPt」に手入力してください。");
+              + "ヘッダーの「現在のスキルPt」が写っている画像を含めるか、「保有スキルPt」の欄に手入力してください。");
       return;
     }
 
@@ -1486,8 +1481,9 @@ async function run() {
 
     document.getElementById("examResults").textContent = "";
     document.getElementById("examStatus").textContent = "";
+    if (typeof resetSimPrefill === "function") resetSimPrefill();
     setStatus("最適化を計算中...");
-    await recalcAndRender();
+    await applyInputChange();
   } catch (e) {
     setStatus("エラー: " + e.message);
     console.error(e);
@@ -1496,7 +1492,7 @@ async function run() {
   }
 }
 
-// ===== 走行シミュレータ（準備中）=====
+// ===== 走行シミュレータ=====
 // 計算はサーバ側で行う。理由は2つ:
 //   ・レースソルバがGPLで、ブラウザへ配ると自サイトのソース公開義務が生じる
 //   ・1回の計算で30回以上のシミュレーションを回すため重い
@@ -1504,7 +1500,7 @@ async function run() {
 const SIM_API = "https://umax-sim.umamusume-maximize.workers.dev/api/optimize";
 const APTITUDE_LETTERS = ["S", "A", "B", "C", "D", "E", "F", "G"];
 
-let simCoursesLoaded = false;
+let simCoursesPromise = null;
 // コース一覧（通し番号順）。3段のプルダウンはここから絞り込んで作る。
 let simCourses = [];
 
@@ -1540,11 +1536,17 @@ function refillDistances() {
   }
 }
 
-async function loadSimCourses() {
-  if (simCoursesLoaded) return;
-  // await より前に立てる。末尾で立てると、通信中に呼ばれた2回目が素通りして
-  // 選択肢が二重に並ぶ（タブ切り替えと明示呼び出しが重なると実際に起きた）。
-  simCoursesLoaded = true;
+// 通信中に呼ばれた2回目は同じ読み込みを待つ（別々に走らせると選択肢が二重に並ぶ）。
+// 失敗したら控えを捨て、次にタブを開いたとき取り直す。
+function loadSimCourses() {
+  if (simCoursesPromise === null) {
+    simCoursesPromise = fetchSimCourses();
+    simCoursesPromise.catch(() => { simCoursesPromise = null; });
+  }
+  return simCoursesPromise;
+}
+
+async function fetchSimCourses() {
   const courses = await (await fetch("sim_courses.json")).json();
   // 通し番号（コースID）順に並べる。ゲーム内の並びと同じで、探しやすい。
   simCourses = courses.slice().sort((a, b) => a.id - b.id);
@@ -1617,39 +1619,35 @@ function aptitudesForRace(courseId, strategy) {
   };
 }
 
-// どの読み取り結果からステータス・適性を引き継いだか。同じ結果なら再び上書きしない。
-let simPrefilledFrom = null;
+// 最速タブの入力欄へ最後に引き継いだ値（欄のID → 値）。
+// 引き継ぎ元が変わった欄だけを上書きし、最速タブで手直しした他の欄は残す。
+const simPrefilled = new Map();
+
+function resetSimPrefill() { simPrefilled.clear(); }
+
+function prefillSimField(field, value) {
+  if (value == null || simPrefilled.get(field.id) === value) return;
+  field.value = value;
+  // 適性の選択肢は loadSimCourses が入れるまで空で、値が入らない。入った欄だけを引き継ぎ済みにする。
+  if (field.value === String(value)) simPrefilled.set(field.id, value);
+}
 
 // 評価点タブで読み取った結果があれば、ステータスと未取得スキルを引き継ぐ。
 function simCandidatesFromSession() {
   const note = document.getElementById("simCandidateNote");
   if (!session.recognizedRows.length) {
-    note.textContent = "①②を読み取ると、未取得スキルが候補になります。読み取りなしでは候補スキル無しで計算します。";
-    return [];
+    note.textContent = "①②を読み取ると、未取得スキルが候補になります。";
+    return null;
   }
-  // 引き継ぎは読み取り結果が変わったときだけ。計算のたびに上書きすると、
-  // 折りたたみ内で手直しした値が計算の直前に元へ戻ってしまう。
-  const prefillSource = session.recognizedRows;
-  if (session.stats && simPrefilledFrom !== prefillSource) {
-    const map = { simSpeed: "speed", simStamina: "stamina", simPower: "power", simGuts: "guts", simWisdom: "wisdom" };
-    for (const [inputId, key] of Object.entries(map)) {
-      if (Number.isFinite(session.stats[key])) document.getElementById(inputId).value = session.stats[key];
-    }
+  const statInputs = { simSpeed: "speed", simStamina: "stamina", simPower: "power", simGuts: "guts", simWisdom: "wisdom" };
+  for (const [inputId, key] of Object.entries(statInputs)) {
+    prefillSimField(document.getElementById(inputId), session.stats?.[key]);
   }
-  if (Number.isFinite(session.budget) && simPrefilledFrom !== prefillSource) {
-    document.getElementById("simBudget").value = session.budget;
-  }
+  prefillSimField(document.getElementById("simBudget"), session.budget);
   // 詳細画面から読んだ適性（距離4・脚質4）を入れる。芝・ダートは読んでいないので触らない。
-  if (session.aptitudes && simPrefilledFrom !== prefillSource) {
-    for (const sel of document.querySelectorAll("select[data-aptitude]")) {
-      const rank = session.aptitudes[sel.dataset.aptitude];
-      if (rank && APTITUDE_LETTERS.includes(rank)) sel.value = rank;
-    }
+  for (const sel of document.querySelectorAll("select[data-aptitude]")) {
+    prefillSimField(sel, session.aptitudes?.[sel.dataset.aptitude]);
   }
-  // 適性の select は loadSimCourses が選択肢を入れるまで空で、値を入れても効かない。
-  // 読み取り完了直後（タブ未表示）に呼ばれた場合は「済み」にせず、次の呼び出しで入れる。
-  const aptitudeSelectsReady = !!document.querySelector("select[data-aptitude] option");
-  if (aptitudeSelectsReady) simPrefilledFrom = prefillSource;
   const hint = document.getElementById("simFoldHint");
   if (hint && (session.stats || session.aptitudes)) {
     hint.textContent = "読み取り済み";
@@ -1746,154 +1744,6 @@ function simCandidatesFromSession() {
   return { candidates, acquired, acquiredGroups, scenarioEvolutions };
 }
 
-// コース図。スタートからゴールまでを1本の帯で表し、
-// コーナー・坂・直線の区間と、各スキルの発動位置を重ねる。
-//
-// 位置の情報はサーバが返す（形状データはサーバ側に置いてあるため）。
-function renderCourseMap(shape, activations, nameOf) {
-  if (!shape || !shape.distance) return null;
-
-  // viewBox。左右に余白を取らないと、0m と ゴール地点の印が切れる
-  //（実測: 0m 発動の丸が画面外へはみ出していた）。
-  const PAD = 3;
-  const W = 100;
-  const TRACK_Y = 13, TRACK_H = 7;
-  const x = m => PAD + (m / shape.distance) * (W - PAD * 2);
-
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("overflow", "visible");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `コース図。全長${shape.distance}メートル。スキルの発動位置を示しています。`);
-
-  const rect = (rx, rw, ry, rh, fill) => {
-    const e = document.createElementNS(svgNS, "rect");
-    e.setAttribute("x", rx); e.setAttribute("y", ry);
-    e.setAttribute("width", Math.max(rw, 0.3)); e.setAttribute("height", rh);
-    e.setAttribute("fill", fill);
-    svg.appendChild(e);
-    return e;
-  };
-
-  rect(PAD, W - PAD * 2, TRACK_Y, TRACK_H, "#e8ece7");            // 走路全体
-  for (const c of shape.corners) rect(x(c.start), x(c.length), TRACK_Y, TRACK_H, "#c9d6cd");
-  for (const sl of shape.slopes) {
-    // slope が正なら上り、負なら下り。色で向きを分ける。
-    rect(x(sl.start), x(sl.length), TRACK_Y, TRACK_H, sl.slope >= 0 ? "#e4d6b8" : "#cfe0ea");
-  }
-
-  // 終盤（ラストスパート）の開始位置。おおよそ全長の2/3。
-  const spurt = shape.distance * 2 / 3;
-  const line = document.createElementNS(svgNS, "line");
-  line.setAttribute("x1", x(spurt)); line.setAttribute("x2", x(spurt));
-  line.setAttribute("y1", TRACK_Y - 3); line.setAttribute("y2", TRACK_Y + TRACK_H + 3);
-  line.setAttribute("stroke", "#b3261e"); line.setAttribute("stroke-width", "0.4");
-  line.setAttribute("stroke-dasharray", "1 1");
-  svg.appendChild(line);
-
-  // 発動位置。終盤には発動が集中するため（実測: 2400mで1487mに14個）、
-  // 印を1つずつ描くと完全に重なって読めない。近い地点はひとまとめにし、
-  // 一覧の何番から何番かを帯に書く。一覧は発動位置の順に並んでいるので、
-  // まとまりは必ず連番になる。
-  const sorted = activations.slice().sort((a, b) => a.pos - b.pos);
-  const CLUSTER_GAP = 2.2;      // これより近い印は1つにまとめる（viewBox単位）
-  const clusters = [];
-  sorted.forEach((act, i) => {
-    const px = x(act.pos);
-    const last = clusters[clusters.length - 1];
-    if (last && px - last.px < CLUSTER_GAP) {
-      last.members.push({ act, no: i + 1 });
-    } else {
-      clusters.push({ px, members: [{ act, no: i + 1 }] });
-    }
-  });
-
-  // 段ごとに「そこまでに描いた右端」を覚え、空いている段へ置く。
-  // 交互に振るだけだと3つ目が1つ目と同じ段へ戻り、帯どうしが接触する。
-  //
-  // 段は走路の上下に2本ずつ。終盤は幅の広い帯が3つ並ぶことがあり
-  //（実測: 東京芝2400mで 14-35 / 36-44 / 45-53 が接触）、2段では足りない。
-  const ROW_Y = [TRACK_Y - 4.5, TRACK_Y + TRACK_H + 4.5,
-                 TRACK_Y - 8.4, TRACK_Y + TRACK_H + 8.4];
-  const rowRightEdge = ROW_Y.map(() => -99);
-  let lowestRowY = TRACK_Y + TRACK_H;   // 印が1つも無くても走路の下までは描く
-  for (const cluster of clusters) {
-    const px = cluster.px;
-    const first = cluster.members[0].no;
-    const last = cluster.members[cluster.members.length - 1].no;
-    const text = first === last ? String(first) : `${first}-${last}`;
-    const width = 2.8 + text.length * 0.95;
-    const leftEdge = px - width / 2;
-    // 走路に近い段から順に、ぶつからない段を探す。
-    // どの段も埋まっていれば、いちばん余裕のある段に置く。
-    let row = rowRightEdge.findIndex(edge => leftEdge > edge);
-    if (row < 0) row = rowRightEdge.indexOf(Math.min(...rowRightEdge));
-    rowRightEdge[row] = px + width / 2 + 0.4;   // 0.4 は帯どうしの最小すきま
-    lowestRowY = Math.max(lowestRowY, ROW_Y[row]);
-    const y = ROW_Y[row];
-    const isAbove = y < TRACK_Y;
-
-    const stem = document.createElementNS(svgNS, "line");
-    stem.setAttribute("x1", px); stem.setAttribute("x2", px);
-    stem.setAttribute("y1", isAbove ? y + 1 : TRACK_Y + TRACK_H);
-    stem.setAttribute("y2", isAbove ? TRACK_Y : y - 1);
-    stem.setAttribute("stroke", "#2f6f4f"); stem.setAttribute("stroke-width", "0.3");
-    svg.appendChild(stem);
-
-    // 文字数ぶんの幅を持つ角丸。1件なら丸に近く、範囲表示なら横に伸びる。
-    const pill = document.createElementNS(svgNS, "rect");
-    pill.setAttribute("x", px - width / 2); pill.setAttribute("y", y - 1.4);
-    pill.setAttribute("width", width); pill.setAttribute("height", "2.8");
-    pill.setAttribute("rx", "1.4"); pill.setAttribute("fill", "#2f6f4f");
-    svg.appendChild(pill);
-
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("x", px); label.setAttribute("y", y + 0.6);
-    label.setAttribute("font-size", "1.8"); label.setAttribute("fill", "#fff");
-    label.setAttribute("text-anchor", "middle");
-    label.textContent = text;
-    svg.appendChild(label);
-
-    const title = document.createElementNS(svgNS, "title");
-    title.textContent = cluster.members
-      .map(m => `${m.no}. ${nameOf(m.act.skillId)}（${m.act.pos}m）`).join("\n");
-    pill.appendChild(title);
-  }
-
-  // 図の高さは、実際に使った段から決める。常に4段ぶん確保すると下が空く。
-  const PILL_HALF = 1.4, SCALE_GAP = 3.2;
-  const H = lowestRowY + PILL_HALF + SCALE_GAP;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-  // 距離の目盛り
-  for (const m of [0, shape.distance]) {
-    const t = document.createElementNS(svgNS, "text");
-    t.setAttribute("x", m === 0 ? PAD : W - PAD); t.setAttribute("y", H - 0.4);
-    t.setAttribute("font-size", "2.2"); t.setAttribute("fill", "#6b7570");
-    t.setAttribute("text-anchor", m === 0 ? "start" : "end");
-    t.textContent = m === 0 ? "スタート" : `ゴール ${shape.distance}m`;
-    svg.appendChild(t);
-  }
-
-  const wrap = document.createElement("div");
-  wrap.className = "courseMap";
-  wrap.appendChild(svg);
-
-  const legend = document.createElement("div");
-  legend.className = "courseLegend";
-  const items = [["#c9d6cd", "コーナー"], ["#e4d6b8", "上り坂"], ["#cfe0ea", "下り坂"],
-                 ["#b3261e", "終盤の開始（目安）"], ["#2f6f4f", "スキルの発動位置"]];
-  for (const [color, text] of items) {
-    const span = document.createElement("span");
-    const icon = document.createElement("i");
-    icon.style.background = color;
-    span.append(icon, document.createTextNode(text));
-    legend.appendChild(span);
-  }
-  wrap.appendChild(legend);
-  return wrap;
-}
-
 // 結果の状態。画面で差し替えられるよう、選択中の集合を保持する。
 // 取得済みのうち、いま実際に効いているもの。
 // 同じ系統の上位を選ぶと下位は上書きされる。上位を外せば下位はまた効く。
@@ -1919,7 +1769,26 @@ const simState = {
   // 各行は { chosen: 新たに取るスキルID, bashin, sp, stamina }。
   ladder: [],
   ladderIndex: 0,       // 段階表で選択中の行
+  inputVersion: 0,      // 計算の材料が変わるたびに増える。計算中に変わった結果を捨てるために使う
 };
+
+// 計算の材料が変わったので、前の結果を消す。除外の指定は残す。
+function forgetSimResults() {
+  simState.inputVersion++;
+  if (simState.request === null) return;
+  Object.assign(simState, { request: null, chosen: [], info: new Map(), activations: [], measured: null,
+                            exclusionChanged: false, ladder: [], ladderIndex: 0 });
+  document.getElementById("simResults").textContent = "";
+  document.getElementById("simStatus").textContent = SIM_INPUT_CHANGED;
+}
+const SIM_INPUT_CHANGED = "読み取り内容が変わりました。もう一度計算してください。";
+
+// 計算中は、結果の中のボタンも含めて押せなくする。
+function setSimBusy(busy) {
+  simState.busy = busy;
+  document.getElementById("simRunButton").disabled = busy;
+  if (simState.request !== null) renderSimResults();
+}
 
 function simSkillName(id) {
   const key = String(id);
@@ -2349,10 +2218,10 @@ function renderSimResults() {
 // 選択中の構成で、実際に走らせた値を取り直す。
 async function recalcSim() {
   if (!simState.request || simState.busy) return;
-  simState.busy = true;
   const status = document.getElementById("simStatus");
+  const inputVersion = simState.inputVersion;
   status.textContent = "この構成で計算中...";
-  renderSimResults();
+  setSimBusy(true);
   try {
     // 再計算では、取得済みも必ず含めた集合で測る。
     const payload = Object.assign({}, simState.request,
@@ -2361,6 +2230,7 @@ async function recalcSim() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (simState.inputVersion !== inputVersion) { status.textContent = SIM_INPUT_CHANGED; return; }
     if (!res.ok) { status.textContent = "エラー: " + (data.error || res.status); return; }
     simState.measured = data.bashinGain;
     simState.activations = data.activations || [];
@@ -2375,8 +2245,7 @@ async function recalcSim() {
     status.textContent = "通信失敗。時間をおいて再試行";
     console.error(e);
   } finally {
-    simState.busy = false;
-    renderSimResults();
+    setSimBusy(false);
   }
 }
 
@@ -2398,15 +2267,19 @@ function inheritedSkillIdList() {
 }
 
 async function runSim() {
-  const button = document.getElementById("simRunButton");
+  if (simState.busy) return;
   const status = document.getElementById("simStatus");
   const num = id => parseInt(document.getElementById(id).value, 10);
   const found = simCandidatesFromSession();
+  if (found === null) {
+    status.textContent = "先に、上の①②のスクリーンショットを選んで「読み取る」を押してください。";
+    return;
+  }
   const { acquired, acquiredGroups, scenarioEvolutions } = found;
   // 利用者が除外したスキルは、最速の組み合わせを探す候補に入れない。
   const candidates = found.candidates.filter(c => !isExcluded(c.skillId, c.group));
   if (!candidates.length) {
-    status.textContent = "候補スキルなし。先にスクリーンショットを読み取る";
+    status.textContent = "このコースと脚質で発動する、未取得のスキルがありません。";
     return;
   }
   const payload = {
@@ -2432,7 +2305,8 @@ async function runSim() {
     // どのIDが継承スキルかはマスタ側にしか無いので、こちらから渡す。
     inheritedSkillIds: inheritedSkillIdList(),
   };
-  button.disabled = true;
+  const inputVersion = simState.inputVersion;
+  setSimBusy(true);
   // 計算時間は候補数・コースの距離・残りSPで大きく変わる（実測: 候補50件で数秒、
   // 110件で13〜34秒）。幅を約束すると外れるので、秒数の目安は出さず、経過秒と「長くなりうる」ことだけを伝える。
   const startedAt = Date.now();
@@ -2446,6 +2320,7 @@ async function runSim() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (simState.inputVersion !== inputVersion) { status.textContent = SIM_INPUT_CHANGED; return; }
     if (!res.ok) {
       status.textContent = "エラー: " + (data.error || res.status);
       return;
@@ -2492,13 +2367,12 @@ async function runSim() {
       }
     }
     simState.exclusionChanged = false;
-    renderSimResults();
   } catch (e) {
     status.textContent = "通信失敗。時間をおいて再試行";
     console.error(e);
   } finally {
     clearInterval(progressTimer);
-    button.disabled = false;
+    setSimBusy(false);
   }
 }
 
@@ -2562,8 +2436,7 @@ async function loadScenarios() {
 const scenariosReady = loadScenarios();
 
 document.getElementById("trainingScenario").addEventListener("change", () => {
-  if (session.hasRun) recalcAndRender();   // 最速の候補も recalcAndRender の末尾で作り直される
-  if (document.getElementById("examResults").childElementCount) runExam();
+  if (session.hasRun) applyInputChange();   // 最速の候補と技能試験の結果も、この中で作り直される
 });
 
 // 進化は、各機能の指標（評価点など）が最大になる組を計算で選ぶ。
@@ -2699,7 +2572,7 @@ function renderExamResults(optResult, summary) {
 
 async function runExam() {
   const status = document.getElementById("examStatus");
-  if (!session.recognizedRows.length || !session.budget || !cache) {
+  if (!session.recognizedRows.length || session.budget == null || !cache) {
     status.textContent = "先に、上の①②のスクリーンショットを選んで「読み取る」を押してください。";
     return;
   }
@@ -2738,7 +2611,11 @@ function selectTab(which) {
     if (panel) panel.hidden = key !== which;
     if (tab) tab.setAttribute("aria-selected", String(key === which));
   }
-  if (which === "sim" && typeof loadSimCourses === "function") loadSimCourses().then(simCandidatesFromSession);
+  if (which === "sim" && typeof loadSimCourses === "function") {
+    loadSimCourses().then(simCandidatesFromSession, () => {
+      document.getElementById("simStatus").textContent = "コース一覧を読み込めませんでした。通信状態を確認して、「最速」タブをもう一度押してください。";
+    });
+  }
 }
 for (const [id, which] of [["tabScore", "score"], ["tabSim", "sim"], ["tabExam", "exam"]]) {
   const tab = document.getElementById(id);

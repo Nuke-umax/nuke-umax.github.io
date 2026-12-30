@@ -89,6 +89,34 @@ function editDistance(a, b) {
   return dp[m];
 }
 
+// 同じ検索語を全マスタ名（約2,300件）と比べるための編集距離。editDistance と同じ値を返す。
+// 表の1列を32ビット整数1つで持つ方式（Myers 1999）で、1文字ぶんを数回の整数演算で進める。
+// 33字以上の検索語はビットに入らないので editDistance へ落とす。
+const BIT_PARALLEL_MAX_LENGTH = 32;
+function editDistanceFrom(query) {
+  const n = query.length;
+  if (n === 0 || n > BIT_PARALLEL_MAX_LENGTH) return (text) => editDistance(query, text);
+  const positionsOf = new Map();   // 文字 → 検索語の中の出現位置（ビット）
+  for (let i = 0; i < n; i++) positionsOf.set(query[i], (positionsOf.get(query[i]) || 0) | (1 << i));
+  const lastBit = 1 << (n - 1);
+  return (text) => {
+    let vp = -1, vn = 0, distance = n;
+    for (let j = 0; j < text.length; j++) {
+      const eq = positionsOf.get(text[j]) || 0;
+      const d0 = (((eq & vp) + vp) ^ vp) | eq | vn;
+      let hp = vn | ~(d0 | vp);
+      let hn = vp & d0;
+      if (hp & lastBit) distance++;
+      else if (hn & lastBit) distance--;
+      hp = (hp << 1) | 1;
+      hn <<= 1;
+      vp = hn | ~(d0 | hp);
+      vn = hp & d0;
+    }
+    return distance;
+  };
+}
+
 // 順位付け専用の長さペナルティ重み。編集距離だけで順位付けすると、
 // クエリがノイズだらけのとき「短い候補ほど絶対距離が小さくなりやすい」
 // ため、無関係な短い名前が正解より有利になることがある（実測: 6文字クエリ
@@ -111,9 +139,14 @@ function matchName(ocrText, index, gapThreshold = 1) {
   let best = null, bestDist = Infinity, bestRank = Infinity;
   let second = null, secondDist = Infinity, secondRank = Infinity;
   let ties = [];
+  const distanceTo = editDistanceFrom(query);
   for (const entry of index) {
-    const d = editDistance(query, entry.key);
-    const rank = d + Math.abs(entry.key.length - queryLength) * LENGTH_MISMATCH_PENALTY;
+    const lengthGap = Math.abs(entry.key.length - queryLength);
+    // 編集距離は文字数の差より小さくならない。それでも2位に届かないなら、測らなくても結果は同じ。
+    const rankAtLeast = lengthGap * (1 + LENGTH_MISMATCH_PENALTY);
+    if (rankAtLeast > bestRank && rankAtLeast >= secondRank) continue;
+    const d = distanceTo(entry.key);
+    const rank = d + lengthGap * LENGTH_MISMATCH_PENALTY;
     if (rank < bestRank) {
       second = best; secondDist = bestDist; secondRank = bestRank;
       best = entry; bestDist = d; bestRank = rank;

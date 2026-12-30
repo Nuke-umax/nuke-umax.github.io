@@ -178,6 +178,7 @@
       state.yaw += (e.clientX - dragX) * 0.012; dragX = e.clientX; draw();
     });
     canvas.addEventListener("pointerup", () => { dragX = null; });
+    canvas.addEventListener("pointercancel", () => { dragX = null; });   // 縦スクロールに切り替わったとき
     canvas.style.touchAction = "pan-y";
 
     requestAnimationFrame(draw);
