@@ -3822,6 +3822,24 @@
      "characterCardId": "108201",
      "characterName": "ノースフライト",
      "characterCommonName": "フライト"
+    },
+    {
+     "skillId": 109002111,
+     "name": "雲上の杜若",
+     "fromGoldSkillId": 200461,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 170,
+     "conditionGroups": [
+      [
+       "nige",
+       "senko"
+      ]
+     ],
+     "conditionText": "逃げ/先行",
+     "characterCardId": "109002",
+     "characterName": "ヴィルシーナ",
+     "characterCommonName": "正月シーナ"
     }
    ],
    "negativeSkill": null,
@@ -3852,8 +3870,7 @@
       407021
      ],
      "usesEvolution": true,
-     "fromGoldSkillId": 200461,
-     "characterCardId": null
+     "fromGoldSkillId": 200461
     },
     {
      "name": "真夏の総大将",
@@ -3931,6 +3948,17 @@
      "usesEvolution": true,
      "fromGoldSkillId": 200461,
      "characterCardId": "108201"
+    },
+    {
+     "name": "雲上の杜若",
+     "topSkillId": 109002111,
+     "memberIds": [
+      200462,
+      109002111
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 200461,
+     "characterCardId": "109002"
     }
    ]
   },
@@ -20522,12 +20550,9 @@
       [
        "choKyori",
        "chuKyori"
-      ],
-      [
-       "shiba"
       ]
      ],
-     "conditionText": "長距離/中距離・芝",
+     "conditionText": "長距離/中距離",
      "characterCardId": "101703",
      "characterName": "シンボリルドルフ",
      "characterCommonName": "黒ルドルフ、黒騎士ルドルフ"
@@ -27276,6 +27301,23 @@
      "characterCardId": "104901",
      "characterName": "ナカヤマフェスタ",
      "characterCommonName": "ナカヤマ、フェスタ"
+    },
+    {
+     "skillId": 108401221,
+     "name": "我が神話に陶酔せよ",
+     "fromGoldSkillId": 202651,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ]
+     ],
+     "conditionText": "追込",
+     "characterCardId": "108401",
+     "characterName": "タニノギムレット",
+     "characterCommonName": "ギムレット、ギム"
     }
    ],
    "negativeSkill": null,
@@ -27330,6 +27372,17 @@
      "usesEvolution": true,
      "fromGoldSkillId": 202651,
      "characterCardId": "104901"
+    },
+    {
+     "name": "我が神話に陶酔せよ",
+     "topSkillId": 108401221,
+     "memberIds": [
+      202652,
+      108401221
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 202651,
+     "characterCardId": "108401"
     }
    ]
   },
@@ -33148,7 +33201,28 @@
      "conditionText": "中距離/長距離"
     }
    ],
-   "evolutions": [],
+   "evolutions": [
+    {
+     "skillId": 111702111,
+     "name": "不滅の熾火",
+     "fromGoldSkillId": 203251,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ],
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "追込・芝",
+     "characterCardId": "111702",
+     "characterName": "ウインバリアシオン",
+     "characterCommonName": "正月シオン"
+    }
+   ],
    "negativeSkill": null,
    "kind": "normal",
    "plans": [
@@ -33168,6 +33242,17 @@
       203251
      ],
      "usesEvolution": false
+    },
+    {
+     "name": "不滅の熾火",
+     "topSkillId": 111702111,
+     "memberIds": [
+      203252,
+      111702111
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 203251,
+     "characterCardId": "111702"
     }
    ]
   },
@@ -33301,12 +33386,9 @@
       [
        "sashi",
        "senko"
-      ],
-      [
-       "shiba"
       ]
      ],
-     "conditionText": "差し/先行・芝",
+     "conditionText": "差し/先行",
      "characterCardId": "101703",
      "characterName": "シンボリルドルフ",
      "characterCommonName": "黒ルドルフ、黒騎士ルドルフ"
@@ -39293,6 +39375,24 @@
      "characterCardId": null,
      "characterName": null,
      "characterCommonName": null
+    },
+    {
+     "skillId": 109002211,
+     "name": "焔蝶乱舞",
+     "fromGoldSkillId": 204051,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "chuKyori",
+       "mile"
+      ]
+     ],
+     "conditionText": "中距離/マイル",
+     "characterCardId": "109002",
+     "characterName": "ヴィルシーナ",
+     "characterCommonName": "正月シーナ"
     }
    ],
    "negativeSkill": null,
@@ -39335,6 +39435,17 @@
      ],
      "usesEvolution": true,
      "fromGoldSkillId": 204051
+    },
+    {
+     "name": "焔蝶乱舞",
+     "topSkillId": 109002211,
+     "memberIds": [
+      204052,
+      109002211
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 204051,
+     "characterCardId": "109002"
     }
    ]
   },
@@ -40994,8 +41105,12 @@
      "baseScore": 45,
      "cumulativeScore": 262,
      "baseCost": 80,
-     "conditionGroups": [],
-     "conditionText": null
+     "conditionGroups": [
+      [
+       "choKyori"
+      ]
+     ],
+     "conditionText": "長距離"
     }
    ],
    "evolutions": [],
@@ -43603,6 +43718,177 @@
    ]
   },
   {
+   "familyId": 20484,
+   "skills": [
+    {
+     "skillId": 204842,
+     "name": "先触れ",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 160,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ]
+     ],
+     "conditionText": "中距離"
+    },
+    {
+     "skillId": 204841,
+     "name": "新風の旗印",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 160,
+     "conditionGroups": [
+      [
+       "chuKyori"
+      ]
+     ],
+     "conditionText": "中距離"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "先触れ",
+     "topSkillId": 204842,
+     "memberIds": [
+      204842
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "新風の旗印",
+     "topSkillId": 204841,
+     "memberIds": [
+      204842,
+      204841
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
+   "familyId": 20485,
+   "skills": [
+    {
+     "skillId": 204853,
+     "name": "芝直線○",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 100,
+     "conditionGroups": [
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "芝"
+    },
+    {
+     "skillId": 204852,
+     "name": "芝直線◎",
+     "tier": 2,
+     "rarity": 1,
+     "baseScore": 45,
+     "cumulativeScore": 262,
+     "baseCost": 110,
+     "conditionGroups": [
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "芝"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "芝直線○",
+     "topSkillId": 204853,
+     "memberIds": [
+      204853
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "芝直線◎",
+     "topSkillId": 204852,
+     "memberIds": [
+      204853,
+      204852
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
+   "familyId": 20486,
+   "skills": [
+    {
+     "skillId": 204863,
+     "name": "芝コーナー○",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 100,
+     "conditionGroups": [
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "芝"
+    },
+    {
+     "skillId": 204862,
+     "name": "芝コーナー◎",
+     "tier": 2,
+     "rarity": 1,
+     "baseScore": 45,
+     "cumulativeScore": 262,
+     "baseCost": 110,
+     "conditionGroups": [
+      [
+       "shiba"
+      ]
+     ],
+     "conditionText": "芝"
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "芝コーナー○",
+     "topSkillId": 204863,
+     "memberIds": [
+      204863
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "芝コーナー◎",
+     "topSkillId": 204862,
+     "memberIds": [
+      204863,
+      204862
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
    "familyId": 20489,
    "skills": [
     {
@@ -43630,6 +43916,55 @@
      "topSkillId": 204892,
      "memberIds": [
       204892
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
+   "familyId": 20490,
+   "skills": [
+    {
+     "skillId": 204902,
+     "name": "手ごたえ上々",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 180,
+     "conditionGroups": [],
+     "conditionText": null
+    },
+    {
+     "skillId": 204901,
+     "name": "万事快調",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 180,
+     "conditionGroups": [],
+     "conditionText": null
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "手ごたえ上々",
+     "topSkillId": 204902,
+     "memberIds": [
+      204902
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "万事快調",
+     "topSkillId": 204901,
+     "memberIds": [
+      204902,
+      204901
      ],
      "usesEvolution": false
     }
@@ -43883,12 +44218,9 @@
       ],
       [
        "sashi"
-      ],
-      [
-       "shiba"
       ]
      ],
-     "conditionText": "中距離・差し・芝",
+     "conditionText": "中距離・差し",
      "characterCardId": "111102",
      "characterName": "エアメサイア",
      "characterCommonName": "クリメサイア"
@@ -43935,6 +44267,92 @@
      "usesEvolution": true,
      "fromGoldSkillId": 204941,
      "characterCardId": "111102"
+    }
+   ]
+  },
+  {
+   "familyId": 20495,
+   "skills": [
+    {
+     "skillId": 204952,
+     "name": "想いのままに",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 217,
+     "cumulativeScore": 217,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ]
+     ],
+     "conditionText": "追込"
+    },
+    {
+     "skillId": 204951,
+     "name": "沸き立つ感情",
+     "tier": 2,
+     "rarity": 2,
+     "baseScore": 291,
+     "cumulativeScore": 508,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ]
+     ],
+     "conditionText": "追込"
+    }
+   ],
+   "evolutions": [
+    {
+     "skillId": 111702211,
+     "name": "燎原に舞う白鳥",
+     "fromGoldSkillId": 204951,
+     "baseScore": 416,
+     "cumulativeScore": 633,
+     "baseCost": 180,
+     "conditionGroups": [
+      [
+       "oikomi"
+      ]
+     ],
+     "conditionText": "追込",
+     "characterCardId": "111702",
+     "characterName": "ウインバリアシオン",
+     "characterCommonName": "正月シオン"
+    }
+   ],
+   "negativeSkill": null,
+   "kind": "normal",
+   "plans": [
+    {
+     "name": "想いのままに",
+     "topSkillId": 204952,
+     "memberIds": [
+      204952
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "沸き立つ感情",
+     "topSkillId": 204951,
+     "memberIds": [
+      204952,
+      204951
+     ],
+     "usesEvolution": false
+    },
+    {
+     "name": "燎原に舞う白鳥",
+     "topSkillId": 111702211,
+     "memberIds": [
+      204952,
+      111702211
+     ],
+     "usesEvolution": true,
+     "fromGoldSkillId": 204951,
+     "characterCardId": "111702"
     }
    ]
   },
@@ -49244,12 +49662,8 @@
      "baseScore": 180,
      "cumulativeScore": 180,
      "baseCost": 200,
-     "conditionGroups": [
-      [
-       "chuKyori"
-      ]
-     ],
-     "conditionText": "中距離"
+     "conditionGroups": [],
+     "conditionText": null
     }
    ],
    "evolutions": [],
@@ -49313,14 +49727,11 @@
      "baseCost": 200,
      "conditionGroups": [
       [
-       "chuKyori"
-      ],
-      [
        "sashi",
        "senko"
       ]
      ],
-     "conditionText": "中距離・差し/先行"
+     "conditionText": "差し/先行"
     }
    ],
    "evolutions": [],
@@ -51778,6 +52189,35 @@
    ]
   },
   {
+   "familyId": 91090,
+   "skills": [
+    {
+     "skillId": 910901,
+     "name": "高雅たれ、不撓たれ",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 180,
+     "cumulativeScore": 180,
+     "baseCost": 200,
+     "conditionGroups": [],
+     "conditionText": null
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "inheritedUnique",
+   "plans": [
+    {
+     "name": "高雅たれ、不撓たれ",
+     "topSkillId": 910901,
+     "memberIds": [
+      910901
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
    "familyId": 91091,
    "kind": "inheritedUnique",
    "skills": [
@@ -52149,8 +52589,13 @@
      "baseScore": 180,
      "cumulativeScore": 180,
      "baseCost": 200,
-     "conditionGroups": [],
-     "conditionText": null
+     "conditionGroups": [
+      [
+       "mile",
+       "chuKyori"
+      ]
+     ],
+     "conditionText": "マイル/中距離"
     }
    ],
    "evolutions": [
@@ -52240,12 +52685,8 @@
      "baseScore": 180,
      "cumulativeScore": 180,
      "baseCost": 200,
-     "conditionGroups": [
-      [
-       "chuKyori"
-      ]
-     ],
-     "conditionText": "中距離"
+     "conditionGroups": [],
+     "conditionText": null
     }
    ],
    "evolutions": [],
@@ -52319,6 +52760,35 @@
      "topSkillId": 911161,
      "memberIds": [
       911161
+     ],
+     "usesEvolution": false
+    }
+   ]
+  },
+  {
+   "familyId": 91117,
+   "skills": [
+    {
+     "skillId": 911171,
+     "name": "舞いて踊りて天翔けの夢",
+     "tier": 1,
+     "rarity": 1,
+     "baseScore": 180,
+     "cumulativeScore": 180,
+     "baseCost": 200,
+     "conditionGroups": [],
+     "conditionText": null
+    }
+   ],
+   "evolutions": [],
+   "negativeSkill": null,
+   "kind": "inheritedUnique",
+   "plans": [
+    {
+     "name": "舞いて踊りて天翔けの夢",
+     "topSkillId": 911171,
+     "memberIds": [
+      911171
      ],
      "usesEvolution": false
     }
@@ -53507,13 +53977,8 @@
      "baseScore": 180,
      "cumulativeScore": 180,
      "baseCost": 200,
-     "conditionGroups": [
-      [
-       "choKyori",
-       "chuKyori"
-      ]
-     ],
-     "conditionText": "長距離/中距離"
+     "conditionGroups": [],
+     "conditionText": null
     }
    ],
    "evolutions": [],
@@ -55346,12 +55811,8 @@
    "rarity": 3,
    "isAwakened": false,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori"
-    ]
-   ],
-   "conditionText": "中距離",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "114401",
    "characterName": "ローズキングダム"
   },
@@ -55379,14 +55840,11 @@
    "cumulativeScore": 340,
    "conditionGroups": [
     [
-     "chuKyori"
-    ],
-    [
      "sashi",
      "senko"
     ]
    ],
-   "conditionText": "中距離・差し/先行",
+   "conditionText": "差し/先行",
    "characterCardId": "114901",
    "characterName": "ファレノプシス"
   },
@@ -55865,12 +56323,9 @@
    "conditionGroups": [
     [
      "senko"
-    ],
-    [
-     "dirt"
     ]
    ],
-   "conditionText": "先行・ダート",
+   "conditionText": "先行",
    "characterCardId": "104302",
    "characterName": "シンコウウインディ"
   },
@@ -56340,6 +56795,17 @@
    "characterName": "シュヴァルグラン"
   },
   {
+   "skillId": 110901,
+   "name": "高雅たれ、不撓たれ",
+   "rarity": 3,
+   "isAwakened": false,
+   "cumulativeScore": 340,
+   "conditionGroups": [],
+   "conditionText": null,
+   "characterCardId": "109002",
+   "characterName": "ヴィルシーナ"
+  },
+  {
    "skillId": 110911,
    "name": "ジュ・テーム☆バカンス！",
    "rarity": 5,
@@ -56478,12 +56944,8 @@
    "rarity": 3,
    "isAwakened": false,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori"
-    ]
-   ],
-   "conditionText": "中距離",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "110802",
    "characterName": "ドゥラメンテ"
   },
@@ -56519,12 +56981,8 @@
    "rarity": 3,
    "isAwakened": false,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori"
-    ]
-   ],
-   "conditionText": "中距離",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "111102",
    "characterName": "エアメサイア"
   },
@@ -56534,12 +56992,8 @@
    "rarity": 5,
    "isAwakened": true,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori"
-    ]
-   ],
-   "conditionText": "中距離",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "111302",
    "characterName": "フサイチパンドラ"
   },
@@ -56557,6 +57011,17 @@
    "conditionText": "中距離",
    "characterCardId": "111602",
    "characterName": "ジェンティルドンナ"
+  },
+  {
+   "skillId": 111171,
+   "name": "舞いて踊りて天翔けの夢",
+   "rarity": 3,
+   "isAwakened": false,
+   "cumulativeScore": 340,
+   "conditionGroups": [],
+   "conditionText": null,
+   "characterCardId": "111702",
+   "characterName": "ウインバリアシオン"
   },
   {
    "skillId": 111191,
@@ -56577,17 +57042,13 @@
    "cumulativeScore": 340,
    "conditionGroups": [
     [
-     "mile",
-     "tanKyori"
-    ],
-    [
      "oikomi"
     ],
     [
      "shiba"
     ]
    ],
-   "conditionText": "マイル/短距離・追込・芝",
+   "conditionText": "追込・芝",
    "characterCardId": "112102",
    "characterName": "デュランダル"
   },
@@ -56712,16 +57173,13 @@
    "cumulativeScore": 340,
    "conditionGroups": [
     [
-     "choKyori"
-    ],
-    [
      "nige"
     ],
     [
      "shiba"
     ]
    ],
-   "conditionText": "長距離・逃げ・芝",
+   "conditionText": "逃げ・芝",
    "characterCardId": "100903",
    "characterName": "ダイワスカーレット"
   },
@@ -56772,12 +57230,9 @@
     [
      "sashi",
      "senko"
-    ],
-    [
-     "shiba"
     ]
    ],
-   "conditionText": "差し/先行・芝",
+   "conditionText": "差し/先行",
    "characterCardId": "101703",
    "characterName": "シンボリルドルフ"
   },
@@ -56787,12 +57242,8 @@
    "rarity": 3,
    "isAwakened": false,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori"
-    ]
-   ],
-   "conditionText": "中距離",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "101803",
    "characterName": "エアグルーヴ"
   },
@@ -56803,9 +57254,6 @@
    "isAwakened": true,
    "cumulativeScore": 340,
    "conditionGroups": [
-    [
-     "chuKyori"
-    ],
     [
      "nige"
     ],
@@ -56871,13 +57319,8 @@
    "rarity": 3,
    "isAwakened": false,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "chuKyori",
-     "mile"
-    ]
-   ],
-   "conditionText": "中距離/マイル",
+   "conditionGroups": [],
+   "conditionText": null,
    "characterCardId": "102903",
    "characterName": "ユキノビジン"
   },
@@ -57070,12 +57513,7 @@
    "rarity": 5,
    "isAwakened": true,
    "cumulativeScore": 340,
-   "conditionGroups": [
-    [
-     "choKyori",
-     "chuKyori"
-    ]
-   ],
+   "conditionGroups": [],
    "conditionText": null,
    "characterCardId": "107403",
    "characterName": "メジロブライト"
